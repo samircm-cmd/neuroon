@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cadastro VEEG NeuroOn</title>
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
+  <style>
+    :root, [data-theme="light"] {
+      --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+      --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+      --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+      --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2rem);
+      --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem; --space-5: 1.25rem; --space-6: 1.5rem; --space-8: 2rem; --space-10: 2.5rem; --space-12: 3rem;
+      --color-bg: #f7f6f2; --color-surface: #fbfbf9; --color-surface-2: #f3f0ec; --color-border: #d4d1ca; --color-divider: #dcd9d5;
+      --color-text: #28251d; --color-text-muted: #6f6c66; --color-text-inverse: #f9f8f4;
+      --color-primary: #01696f; --color-primary-hover: #0c4e54; --color-primary-highlight: #d9ecea;
+      --color-success: #437a22; --color-warning: #964219; --color-error: #a12c7b;
+      --radius-sm: 0.5rem; --radius-md: 0.75rem; --radius-lg: 1rem; --radius-full: 9999px;
+      --shadow-sm: 0 1px 2px rgba(25, 20, 10, 0.06); --shadow-md: 0 10px 24px rgba(25, 20, 10, 0.08);
+      --font-body: 'Satoshi', 'Inter', sans-serif;
+      --transition: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    [data-theme="dark"] {
+      --color-bg: #171614; --color-surface: #1c1b19; --color-surface-2: #22211f; --color-border: #393836; --color-divider: #2a2927;
+      --color-text: #e4e1da; --color-text-muted: #aaa6a0; --color-text-inverse: #1a1917;
+      --color-primary: #4f98a3; --color-primary-hover: #66afbb; --color-primary-highlight: #25363a;
+      --color-success: #6daa45; --color-warning: #bb653b; --color-error: #d163a7;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,.25); --shadow-md: 0 10px 24px rgba(0,0,0,.32);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { min-height: 100%; }
+    body {
+      font-family: var(--font-body);
+      font-size: var(--text-base);
+      color: var(--color-text);
+      background: linear-gradient(180deg, var(--color-bg), var(--color-surface-2));
+      line-height: 1.5;
+    }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    button { cursor: pointer; border: none; }
+    input, textarea, select {
+      width: 100%; border: 1px solid var(--color-border); background: var(--color-surface);
+      border-radius: var(--radius-md); padding: 0.9rem 1rem;
+      transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+    }
+    textarea { min-height: 112px; resize: vertical; }
+    input:focus, textarea:focus, select:focus {
+      outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 16%, transparent);
+    }
+    .app {
+      max-width: 1200px; margin: 0 auto; padding: var(--space-6);
+      display: grid; grid-template-columns: 330px 1fr; gap: var(--space-6);
+    }
+    .panel, .main-card {
+      background: color-mix(in srgb, var(--color-surface) 92%, white 8%);
+      border: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent);
+      border-radius: var(--radius-lg); box-shadow: var(--shadow-md);
+    }
+    .sidebar { padding: var(--space-5); position: sticky; top: var(--space-6); align-self: start; }
+    .brand { margin-bottom: var(--space-6); }
+    .brand h1 { font-size: var(--text-xl); font-weight: 700; line-height: 1.1; color: var(--color-primary); }
+    .brand p { color: var(--color-text-muted); font-size: var(--text-sm); margin-top: .2rem; }
+    .meta-card {
+      background: var(--color-surface-2); border: 1px solid var(--color-divider); border-radius: var(--radius-md); padding: var(--space-4); margin-bottom: var(--space-5);
+    }
+    .meta-label { font-size: var(--text-xs); text-transform: uppercase; letter-spacing: .08em; color: var(--color-text-muted); }
+    .record-id { font-size: var(--text-xl); font-weight: 700; margin-top: .2rem; font-variant-numeric: tabular-nums; }
+    .status { display: inline-flex; align-items: center; gap: .4rem; padding: .35rem .7rem; border-radius: var(--radius-full); font-size: var(--text-xs); background: var(--color-primary-highlight); color: var(--color-primary); margin-top: .7rem; }
+    .nav-steps { display: grid; gap: .55rem; }
+    .step-btn {
+      display: flex; gap: .85rem; align-items: flex-start; text-align: left; width: 100%; min-height: 44px;
+      padding: .85rem 1rem; border-radius: var(--radius-md); background: transparent; border: 1px solid transparent;
+    }
+    .step-btn:hover { background: var(--color-surface-2); }
+    .step-btn.active { background: var(--color-primary-highlight); border-color: color-mix(in srgb, var(--color-primary) 22%, transparent); }
+    .step-index {
+      width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--color-surface); border: 1px solid var(--color-border); font-size: var(--text-xs); font-weight: 700;
+      flex: 0 0 28px;
+    }
+    .step-btn.active .step-index { background: var(--color-primary); color: var(--color-text-inverse); border-color: var(--color-primary); }
+    .step-title { font-size: var(--text-sm); font-weight: 700; }
+    .step-hint { font-size: var(--text-xs); color: var(--color-text-muted); margin-top: .2rem; }
+    .sidebar-actions { display: grid; gap: .75rem; margin-top: var(--space-6); }
+    .main-card { padding: var(--space-6); }
+    .topbar { display: flex; justify-content: space-between; gap: var(--space-4); align-items: start; margin-bottom: var(--space-6); }
+    .title-wrap h2 { font-size: var(--text-xl); line-height: 1.1; }
+    .title-wrap p { color: var(--color-text-muted); margin-top: .45rem; max-width: 60ch; }
+    .top-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+    .btn {
+      min-height: 44px; padding: .85rem 1rem; border-radius: var(--radius-md); font-size: var(--text-sm); font-weight: 700;
+      border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text);
+    }
+    .btn:hover { background: var(--color-surface-2); }
+    .btn-primary { background: var(--color-primary); color: var(--color-text-inverse); border-color: var(--color-primary); }
+    .btn-primary:hover { background: var(--color-primary-hover); }
+    .btn-ghost { background: transparent; }
+    .step-panel { display: none; }
+    .step-panel.active { display: block; }
+    .step-header { margin-bottom: var(--space-5); }
+    .step-header h3 { font-size: var(--text-lg); }
+    .step-header p { color: var(--color-text-muted); margin-top: .35rem; }
+    .grid { display: grid; gap: var(--space-4); }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .field { display: grid; gap: .45rem; }
+    .field label, .choice-group legend { font-size: var(--text-sm); font-weight: 700; }
+    .help { color: var(--color-text-muted); font-size: var(--text-xs); }
+    .choice-group { border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: .9rem 1rem; background: var(--color-surface); }
+    .choice-row { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; margin-top: .7rem; }
+    .radio, .checkbox { display: inline-flex; align-items: center; gap: .5rem; font-size: var(--text-sm); }
+    .radio input, .checkbox input { width: auto; }
+    .footer-nav { display: flex; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-6); padding-top: var(--space-5); border-top: 1px solid var(--color-divider); }
+    .records { margin-top: var(--space-6); }
+    .records-head { display: flex; flex-direction: column; gap: var(--space-4); margin-bottom: var(--space-4); }
+    .records-controls {
+      background: var(--color-surface-2);
+      border: 1px solid var(--color-divider);
+      border-radius: var(--radius-md);
+      padding: var(--space-4);
+      display: grid;
+      gap: var(--space-4);
+    }
+    .table-wrap { overflow: auto; border: 1px solid var(--color-divider); border-radius: var(--radius-md); }
+    table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+    th, td { padding: .9rem 1rem; text-align: left; border-bottom: 1px solid var(--color-divider); vertical-align: middle; }
+    th { background: var(--color-surface-2); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: .06em; color: var(--color-text-muted); }
+    tr:hover td { background: color-mix(in srgb, var(--color-primary-highlight) 34%, transparent); }
+    .row-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+    .mini-btn { padding: .45rem .7rem; border-radius: var(--radius-sm); background: var(--color-surface-2); border: 1px solid var(--color-border); font-size: var(--text-xs); min-height: 36px; }
+    .toast {
+      position: fixed; right: 1rem; bottom: 1rem; max-width: 340px; padding: .9rem 1rem; border-radius: var(--radius-md);
+      background: var(--color-text); color: var(--color-text-inverse); box-shadow: var(--shadow-md); opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity var(--transition), transform var(--transition);
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .muted { color: var(--color-text-muted); }
+    .empty {
+      padding: var(--space-8); text-align: center; color: var(--color-text-muted); background: var(--color-surface-2); border-radius: var(--radius-md); border: 1px dashed var(--color-border);
+    }
+    .hidden { display: none !important; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+    @media (max-width: 980px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .topbar, .footer-nav { flex-direction: column; }
+      .top-actions { width: 100%; }
+      .top-actions .btn { flex: 1 1 180px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="sr-only" href="#conteudo">Pular para o conteúdo</a>
+  <div class="app">
+    <aside class="panel sidebar" aria-label="Navegação do cadastro">
+      <div class="brand">
+        <h1>NeuroOn</h1>
+        <p>Cadastro VEEG Hospitalar</p>
+      </div>
+
+      <div class="meta-card">
+        <div class="meta-label">Identificador automático</div>
+        <div class="record-id" id="recordDisplay">VEEG-000001</div>
+        <div class="status" id="statusBadge">Novo cadastro em andamento</div>
+      </div>
+
+      <nav class="nav-steps" id="stepsNav"></nav>
+
+      <div class="sidebar-actions">
+        <button class="btn btn-primary" type="button" id="saveBtnSide">Salvar cadastro</button>
+        <button class="btn" type="button" id="newBtnSide">Novo cadastro</button>
+        <button class="btn btn-ghost" type="button" data-theme-toggle aria-label="Alternar tema">Tema</button>
+      </div>
+    </aside>
+
+    <main class="main-card" id="conteudo">
+      <div class="topbar">
+        <div class="title-wrap">
+          <h2>Preenchimento sequencial</h2>
+          <p>O formulário foi organizado por etapas curtas. O número identificador é gerado automaticamente e os registros ficam salvos no banco local do navegador.</p>
+        </div>
+        <div class="top-actions">
+          <button class="btn" type="button" id="exportBtn">Exportar tudo (JSON)</button>
+          <button class="btn" type="button" id="printBtn">Imprimir ficha</button>
+          <button class="btn btn-primary" type="button" id="saveBtnTop" disabled>Salvar</button>
+        </div>
+      </div>
+
+      <form id="veegForm">
+        <section class="step-panel active" data-step="0">
+          <div class="step-header">
+            <h3>1. Paciente</h3>
+            <p>Preencha a identificação básica e a localização hospitalar.</p>
+          </div>
+          <div class="grid grid-2">
+            <div class="field"><label for="nome">Nome</label><input id="nome" name="nome" required /></div>
+            <div class="field"><label for="nascimento">Data de nascimento</label><input id="nascimento" name="nascimento" type="date" /></div>
+            <div class="field"><label for="idade">Idade</label><input id="idade" name="idade" readonly /></div>
+            <div class="field" style="grid-column: span 2;">
+              <div class="choice-group">
+                <legend style="font-weight:700;">Em caso de recém-nascido (até 46 semanas)</legend>
+                <div class="grid grid-2" style="margin-top:.8rem;">
+                  <div class="field"><label for="idadeGestacional">Idade gestacional no parto</label><input id="idadeGestacional" name="idadeGestacional" placeholder="Ex.: 32 semanas" /></div>
+                  <div class="field"><label for="idadeCorrigida">Idade corrigida</label><input id="idadeCorrigida" name="idadeCorrigida" readonly /></div>
+                </div>
+              </div>
+            </div>
+            <fieldset class="choice-group">
+              <legend>Sexo</legend>
+              <div class="choice-row">
+                <label class="radio"><input type="radio" name="sexo" value="Feminino" /> Feminino</label>
+                <label class="radio"><input type="radio" name="sexo" value="Masculino" /> Masculino</label>
+              </div>
+            </fieldset>
+            <div class="field"><label for="convenio">Convênio</label>
+              <select id="convenio" name="convenio">
+                <option value="">Selecione</option>
+                <option value="ISSEC">ISSEC</option>
+                <option value="IPM">IPM</option>
+                <option value="SABIN">SABIN</option>
+                <option value="IJF">IJF</option>
+                <option value="UNIMED">UNIMED</option>
+                <option value="Outros">Outros</option>
+              </select>
+            </div>
+            <div class="field"><label for="convenioOutro">Outro convênio</label><input id="convenioOutro" name="convenioOutro" placeholder="Informar convênio" /></div>
+            <div class="field"><label for="hospital">Hospital</label>
+              <select id="hospital" name="hospital">
+                <option value="">Selecione</option>
+                <option value="GENESIS">GENESIS</option>
+                <option value="HCF">HCF</option>
+                <option value="HDOC">HDOC</option>
+                <option value="IJF">IJF</option>
+                <option value="SABIN">SABIN</option>
+                <option value="UNICLINIC">UNICLINIC</option>
+                <option value="Outros">Outros</option>
+              </select>
+            </div>
+            <div class="field"><label for="hospitalOutro">Outro hospital</label><input id="hospitalOutro" name="hospitalOutro" placeholder="Informar hospital" /></div>
+            <div class="field"><label for="localExame">Local do exame</label>
+              <select id="localExame" name="localExame">
+                <option value="">Selecione</option>
+                <option value="Enfermaria">Enfermaria</option>
+                <option value="UTI">UTI</option>
+                <option value="Outro">Outro</option>
+              </select>
+            </div>
+            <div class="field"><label for="localExameOutro">Outro local</label><input id="localExameOutro" name="localExameOutro" placeholder="Informar local" /></div>
+            <div class="field"><label for="leito">Leito</label><input id="leito" name="leito" /></div>
+          </div>
+        </section>
+
+        <section class="step-panel" data-step="1">
+          <div class="step-header">
+            <h3>2. Solicitação</h3>
+            <p>Dados essenciais do pedido assistencial.</p>
+          </div>
+          <div class="grid grid-2">
+            <div class="field"><label for="medicoSolicitante">Médico solicitante</label><input id="medicoSolicitante" name="medicoSolicitante" /></div>
+            <div class="field"><label for="dataSolicitacao">Data da solicitação</label><input id="dataSolicitacao" name="dataSolicitacao" type="date" /></div>
+          </div>
+          <div class="grid grid-2" style="margin-top: 1rem;">
+            <fieldset class="choice-group">
+              <legend>Modalidade do exame</legend>
+              <div class="choice-row">
+                <label class="radio"><input type="radio" name="modalidade" value="Vídeo EEG" /> Vídeo EEG</label>
+                <label class="radio"><input type="radio" name="modalidade" value="Poligrafia neo" /> Poligrafia neo</label>
+              </div>
+            </fieldset>
+            <fieldset class="choice-group">
+              <legend>Duração</legend>
+              <div class="choice-row">
+                <label class="radio"><input type="radio" name="duracao" value="12h" /> 12h</label>
+                <label class="radio"><input type="radio" name="duracao" value="24h" /> 24h</label>
+                <label class="radio"><input type="radio" name="duracao" value="Outra" /> Outra</label>
+              </div>
+              <div class="field" style="margin-top:.8rem;"><label for="duracaoOutra">Especificar outra duração</label><input id="duracaoOutra" name="duracaoOutra" /></div>
+            </fieldset>
+          </div>
+        </section>
+
+        <section class="step-panel" data-step="2">
+          <div class="step-header">
+            <h3>3. Indicação clínica</h3>
+            <p>Resumo clínico principal para orientar o exame.</p>
+          </div>
+          <div class="field">
+            <label for="indicacaoClinica">Indicação clínica</label>
+            <textarea id="indicacaoClinica" name="indicacaoClinica"></textarea>
+          </div>
+        </section>
+
+        <section class="step-panel" data-step="3">
+          <div class="step-header">
+            <h3>4. Patologias / antecedentes</h3>
+            <p>Campos resumidos para contexto neurológico e clínico.</p>
+          </div>
+          <div class="grid grid-2">
+            <div class="field"><label for="comorbidadesPrincipais">Comorbidades principais</label><textarea id="comorbidadesPrincipais" name="comorbidadesPrincipais"></textarea></div>
+            <fieldset class="choice-group">
+              <legend>Epilepsia / crises prévias</legend>
+              <div class="choice-row">
+                <label class="radio"><input type="radio" name="epilepsiaPrev" value="Sim" /> Sim</label>
+                <label class="radio"><input type="radio" name="epilepsiaPrev" value="Não" /> Não</label>
+              </div>
+              <div class="field" style="margin-top:.8rem;"><label for="tipoCrise">Tipo de crise</label><input id="tipoCrise" name="tipoCrise" /></div>
+            </fieldset>
+            <fieldset class="choice-group">
+              <legend>AVC / TCE / tumor / lesão SNC</legend>
+              <div class="choice-row">
+                <label class="radio"><input type="radio" name="avcTceTumor" value="Sim" /> Sim</label>
+                <label class="radio"><input type="radio" name="avcTceTumor" value="Não" /> Não</label>
+              </div>
+              <div class="field" style="margin-top:.8rem;"><label for="avcLado">Caso sim, qual o lado</label><input id="avcLado" name="avcLado" /></div>
+            </fieldset>
+            <div class="field"><label for="outrasComorbidades">Outras comorbidades relevantes</label><textarea id="outrasComorbidades" name="outrasComorbidades"></textarea></div>
+          </div>
+        </section>
+
+        <section class="step-panel" data-step="4">
+          <div class="step-header">
+            <h3>5. Medicações em uso</h3>
+            <p>Liste apenas o que interfere na interpretação e no contexto assistencial.</p>
+          </div>
+          <div class="grid">
+            <div class="field"><label for="medicacoesAnticrise">Medicações anticrise</label><textarea id="medicacoesAnticrise" name="medicacoesAnticrise"></textarea></div>
+            <div class="field"><label for="sedativos">Sedativos / anestésicos (dose)</label><textarea id="sedativos" name="sedativos"></textarea></div>
+            <div class="field"><label for="outrasMedicacoes">Outras medicações relevantes</label><textarea id="outrasMedicacoes" name="outrasMedicacoes"></textarea></div>
+          </div>
+        </section>
+
+        <section class="step-panel" data-step="5">
+          <div class="step-header">
+            <h3>6. Exames prévios</h3>
+            <p>Campos diretos para neuroimagem e EEG anterior.</p>
+          </div>
+          <div class="grid grid-2">
+            <fieldset class="choice-group">
+              <legend>TC / RM</legend>
+              <div class="choice-row">
+                <label class="radio"><input type="radio" name="tcRmFeito" value="Sim" /> Sim</label>
+                <label class="radio"><input type="radio" name="tcRmFeito" value="Não" /> Não</label>
+              </div>
+              <div class="field" style="margin-top:.8rem;"><label for="tcRmResultado">Se sim, resultado / lado da lesão</label><textarea id="tcRmResultado" name="tcRmResultado"></textarea></div>
+            </fieldset>
+            <fieldset class="choice-group">
+              <legend>EEG prévio</legend>
+              <div class="choice-row">
+                <label class="radio"><input type="radio" name="eegPrevioFeito" value="Sim" /> Sim</label>
+                <label class="radio"><input type="radio" name="eegPrevioFeito" value="Não" /> Não</label>
+              </div>
+              <div class="field" style="margin-top:.8rem;"><label for="eegPrevioResultado">Se sim, resultado</label><textarea id="eegPrevioResultado" name="eegPrevioResultado"></textarea></div>
+            </fieldset>
+          </div>
+        </section>
+
+        <section class="step-panel" data-step="6">
+          <div class="step-header">
+            <h3>7. Condições assistenciais</h3>
+            <p>Condições atuais do paciente para execução do exame.</p>
+          </div>
+          <div class="grid grid-3">
+            <div class="field"><label for="estadoAtual">Estado de consciência</label>
+              <select id="estadoAtual" name="estadoAtual">
+                <option value="">Selecione</option>
+                <option value="Vigil e orientado">Vigil e orientado</option>
+                <option value="Confuso">Confuso</option>
+                <option value="Torporoso">Torporoso</option>
+                <option value="Sedado">Sedado</option>
+                <option value="Comatoso (sem sedação)">Comatoso (sem sedação)</option>
+                <option value="Outros">Outros</option>
+              </select>
+            </div>
+            <div class="field"><label for="estadoAtualOutro">Outro estado</label><input id="estadoAtualOutro" name="estadoAtualOutro" /></div>
+            <fieldset class="choice-group">
+              <legend>VM / TOT / TQT</legend>
+              <div class="choice-row">
+                <label class="radio"><input type="radio" name="vmTotTqt" value="Sim" /> Sim</label>
+                <label class="radio"><input type="radio" name="vmTotTqt" value="Não" /> Não</label>
+              </div>
+            </fieldset>
+            <fieldset class="choice-group">
+              <legend>Drogas vasoativas</legend>
+              <div class="choice-row">
+                <label class="radio"><input type="radio" name="drogasVasoativas" value="Sim" /> Sim</label>
+                <label class="radio"><input type="radio" name="drogasVasoativas" value="Não" /> Não</label>
+              </div>
+            </fieldset>
+          </div>
+        </section>
+
+        <section class="step-panel" data-step="7">
+          <div class="step-header">
+            <h3>8. Operacional</h3>
+            <p>Informações finais do cadastro e observações.</p>
+          </div>
+          <div class="grid grid-2">
+            <div class="field"><label for="tecnicoRealizador">Técnico realizador</label><select id="tecnicoRealizador" name="tecnicoRealizador"><option value="">Selecione</option><option value="Geovane">Geovane</option><option value="Sarah">Sarah</option><option value="Dayse">Dayse</option></select></div>
+            <div class="field"><label for="dataHora">Data / hora</label><input id="dataHora" name="dataHora" type="datetime-local" /></div>
+            <div class="field" style="grid-column: span 2;"><label for="observacoes">Observações</label><textarea id="observacoes" name="observacoes"></textarea></div>
+          </div>
+        </section>
+
+        <div class="footer-nav">
+          <button class="btn" type="button" id="prevBtn">Etapa anterior</button>
+          <div style="display:flex; gap:.75rem; flex-wrap:wrap;">
+            <button class="btn" type="button" id="nextBtn">Próxima etapa</button>
+            <button class="btn btn-primary" type="submit" id="saveBtnBottom" disabled>Salvar cadastro</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- SEÇÃO DE CADASTROS SALVOS ATUALIZADA -->
+      <section class="records">
+        <div class="records-head">
+          <div>
+            <h3 style="font-size: var(--text-lg);">Cadastros salvos</h3>
+            <p class="muted">Filtre, ordene e exporte os cadastros salvos localmente.</p>
+          </div>
+
+          <!-- PAINEL DE CONTROLES E FILTROS -->
+          <div class="records-controls">
+            <div class="grid grid-4">
+              <div class="field">
+                <label for="searchInput">Buscar</label>
+                <input id="searchInput" placeholder="Nome, hospital, médico..." />
+              </div>
+
+              <div class="field">
+                <label for="sortSelect">Organizar por</label>
+                <select id="sortSelect">
+                  <option value="dataDesc">Data (Mais recentes)</option>
+                  <option value="dataAsc">Data (Mais antigas)</option>
+                  <option value="nomeAsc">Nome (A-Z)</option>
+                  <option value="convenioAsc">Convênio</option>
+                  <option value="hospitalAsc">Hospital</option>
+                  <option value="tecnicoAsc">Técnico</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="dateStart">Data Inicial</label>
+                <input type="date" id="dateStart" />
+              </div>
+
+              <div class="field">
+                <label for="dateEnd">Data Final</label>
+                <input type="date" id="dateEnd" />
+              </div>
+            </div>
+
+            <!-- BARRA DE AÇÕES EM LOTE E SELEÇÃO -->
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; border-top: 1px solid var(--color-divider); padding-top: var(--space-3);">
+              <div style="display: flex; align-items: center; gap: 1rem;">
+                <label class="checkbox" style="font-weight: 700;">
+                  <input type="checkbox" id="selectAllCheckbox" /> Selecionar todos os exibidos
+                </label>
+                <span class="muted" id="selectedCountText" style="font-size: var(--text-xs);">0 selecionados</span>
+              </div>
+              <div>
+                <button class="btn" type="button" id="exportSelectedBtn" style="min-height: 38px; padding: 0.5rem 1rem;">
+                  Exportar selecionados (JSON)
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="recordsContainer"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const steps = [
+      { title: 'Paciente', hint: 'Identificação e leito' },
+      { title: 'Solicitação', hint: 'Pedido e duração' },
+      { title: 'Indicação clínica', hint: 'Objetivo do exame' },
+      { title: 'Patologias', hint: 'Antecedentes relevantes' },
+      { title: 'Medicações', hint: 'Anticrise e sedação' },
+      { title: 'Exames prévios', hint: 'TC/RM e EEG' },
+      { title: 'Condições', hint: 'Status assistencial' },
+      { title: 'Operacional', hint: 'Cadastro e observações' }
+    ];
+
+    const form = document.getElementById('veegForm');
+    const stepPanels = [...document.querySelectorAll('.step-panel')];
+    const stepsNav = document.getElementById('stepsNav');
+    const recordDisplay = document.getElementById('recordDisplay');
+    const statusBadge = document.getElementById('statusBadge');
+    const recordsContainer = document.getElementById('recordsContainer');
+    const toast = document.getElementById('toast');
+    
+    // Controles de busca, filtro, ordenação e seleção
+    const searchInput = document.getElementById('searchInput');
+    const sortSelect = document.getElementById('sortSelect');
+    const dateStart = document.getElementById('dateStart');
+    const dateEnd = document.getElementById('dateEnd');
+    const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+    const selectedCountText = document.getElementById('selectedCountText');
+    const exportSelectedBtn = document.getElementById('exportSelectedBtn');
+    
+    const themeToggle = document.querySelector('[data-theme-toggle]');
+
+    let currentStep = 0;
+    let currentId = 1;
+    let editingId = null;
+    let records = [];
+    let selectedRecordIds = new Set();
+    let db;
+
+    const formFields = [
+      'nome','nascimento','idade','idadeCorrigida','idadeGestacional','sexo','convenio','convenioOutro','hospital','hospitalOutro','localExame','localExameOutro','leito','medicoSolicitante','dataSolicitacao','modalidade','duracao','duracaoOutra','indicacaoClinica','comorbidadesPrincipais','epilepsiaPrev','tipoCrise','avcTceTumor','avcLado','outrasComorbidades','medicacoesAnticrise','sedativos','outrasMedicacoes','tcRmFeito','tcRmResultado','eegPrevioFeito','eegPrevioResultado','estadoAtual','estadoAtualOutro','vmTotTqt','drogasVasoativas','tecnicoRealizador','dataHora','observacoes'
+    ];
+
+    function initTheme() {
+      let mode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', mode);
+      themeToggle.textContent = mode === 'dark' ? 'Modo claro' : 'Modo escuro';
+      themeToggle.addEventListener('click', () => {
+        mode = mode === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', mode);
+        themeToggle.textContent = mode === 'dark' ? 'Modo claro' : 'Modo escuro';
+      });
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove('show'), 2400);
+    }
+
+    function formatId(n) {
+      return `VEEG-${String(n).padStart(6, '0')}`;
+    }
+
+    function buildStepsNav() {
+      stepsNav.innerHTML = steps.map((step, index) => `
+        <button type="button" class="step-btn ${index === currentStep ? 'active' : ''}" data-index="${index}">
+          <span class="step-index">${index + 1}</span>
+          <span>
+            <span class="step-title">${step.title}</span>
+            <span class="step-hint">${step.hint}</span>
+          </span>
+        </button>
+      `).join('');
+      [...stepsNav.querySelectorAll('.step-btn')].forEach(btn => {
+        btn.addEventListener('click', () => goToStep(Number(btn.dataset.index)));
+      });
+    }
+
+    function goToStep(index) {
+      currentStep = Math.max(0, Math.min(index, stepPanels.length - 1));
+      stepPanels.forEach((panel, i) => panel.classList.toggle('active', i === currentStep));
+      buildStepsNav();
+      document.getElementById('prevBtn').disabled = currentStep === 0;
+      document.getElementById('nextBtn').textContent = currentStep === stepPanels.length - 1 ? 'Última etapa' : 'Próxima etapa';
+      const canSave = currentStep === stepPanels.length - 1;
+      ['saveBtnTop','saveBtnSide','saveBtnBottom'].forEach(id => document.getElementById(id).disabled = !canSave);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function getFormData() {
+      const fd = new FormData(form);
+      const data = {};
+      formFields.forEach(key => data[key] = (fd.get(key) || '').toString().trim());
+      return data;
+    }
+
+    function fillForm(data) {
+      formFields.forEach(key => {
+        const field = form.elements[key];
+        if (!field) return;
+        if (field instanceof RadioNodeList) {
+          [...field].forEach(r => r.checked = r.value === (data[key] || ''));
+        } else {
+          field.value = data[key] || '';
+        }
+      });
+    }
+
+    function clearForm() {
+      form.reset();
+      editingId = null;
+      currentId = getNextId();
+      recordDisplay.textContent = formatId(currentId);
+      statusBadge.textContent = 'Novo cadastro em andamento';
+      const dt = new Date();
+      const local = new Date(dt.getTime() - dt.getTimezoneOffset() * 60000).toISOString().slice(0,16);
+      document.getElementById('dataHora').value = local;
+      document.getElementById('convenioOutro').disabled = true;
+      document.getElementById('hospitalOutro').disabled = true;
+      document.getElementById('localExameOutro').disabled = true;
+      document.getElementById('estadoAtualOutro').disabled = true;
+      goToStep(0);
+    }
+
+    function getNextId() {
+      return records.length ? Math.max(...records.map(r => r.id)) + 1 : 1;
+    }
+
+    function validateMainField() {
+      const nome = document.getElementById('nome').value.trim();
+      if (!nome) {
+        showToast('Informe o nome do paciente.');
+        goToStep(0);
+        document.getElementById('nome').focus();
+        return false;
+      }
+      return true;
+    }
+
+    // LÓGICA DE FILTRAGEM, ORDENAÇÃO E RENDERIZAÇÃO
+    function getFilteredAndSortedRecords() {
+      const q = searchInput.value.trim().toLowerCase();
+      const sortVal = sortSelect.value;
+      const start = dateStart.value ? new Date(dateStart.value + 'T00:00:00') : null;
+      const end = dateEnd.value ? new Date(dateEnd.value + 'T23:59:59') : null;
+
+      let filtered = records.filter(r => {
+        // Busca textual
+        const text = [r.nome, resolvedHospital(r), resolvedConvenio(r), r.medicoSolicitante, r.modalidade, r.tecnicoRealizador].join(' ').toLowerCase();
+        const matchesQuery = text.includes(q);
+
+        // Filtro por período (Data / Hora)
+        let matchesDate = true;
+        if (r.dataHora) {
+          const recDate = new Date(r.dataHora);
+          if (start && recDate < start) matchesDate = false;
+          if (end && recDate > end) matchesDate = false;
+        }
+
+        return matchesQuery && matchesDate;
+      });
+
+      // Ordenação
+      filtered.sort((a, b) => {
+        if (sortVal === 'dataDesc') return new Date(b.dataHora || 0) - new Date(a.dataHora || 0);
+        if (sortVal === 'dataAsc') return new Date(a.dataHora || 0) - new Date(b.dataHora || 0);
+        if (sortVal === 'nomeAsc') return (a.nome || '').localeCompare(b.nome || '');
+        if (sortVal === 'convenioAsc') return resolvedConvenio(a).localeCompare(resolvedConvenio(b));
+        if (sortVal === 'hospitalAsc') return resolvedHospital(a).localeCompare(resolvedHospital(b));
+        if (sortVal === 'tecnicoAsc') return (a.tecnicoRealizador || '').localeCompare(b.tecnicoRealizador || '');
+        return b.id - a.id;
+      });
+
+      return filtered;
+    }
+
+    function renderRecords() {
+      const filtered = getFilteredAndSortedRecords();
+
+      if (!filtered.length) {
+        recordsContainer.innerHTML = '<div class="empty">Nenhum cadastro encontrado para os filtros aplicados.</div>';
+        updateSelectionState(filtered);
+        return;
+      }
+
+      recordsContainer.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 40px; text-align: center;">#</th>
+                <th>ID</th>
+                <th>Paciente</th>
+                <th>Convênio</th>
+                <th>Hospital</th>
+                <th>Técnico</th>
+                <th>Data/hora</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filtered.map(r => `
+                <tr>
+                  <td style="text-align: center;">
+                    <input type="checkbox" class="record-checkbox" data-id="${r.id}" ${selectedRecordIds.has(r.id) ? 'checked' : ''} />
+                  </td>
+                  <td><strong>${formatId(r.id)}</strong></td>
+                  <td>${escapeHtml(r.nome || '-')}<br><span class="muted">${escapeHtml([resolvedLocalExame(r), r.leito].filter(Boolean).join(' / ') || '')}</span></td>
+                  <td>${escapeHtml(resolvedConvenio(r) || '-')}</td>
+                  <td>${escapeHtml(resolvedHospital(r) || '-')}</td>
+                  <td>${escapeHtml(r.tecnicoRealizador || '-')}</td>
+                  <td>${formatDateTime(r.dataHora)}</td>
+                  <td>
+                    <div class="row-actions">
+                      <button class="mini-btn" type="button" data-action="edit" data-id="${r.id}">Editar</button>
+                      <button class="mini-btn" type="button" data-action="print" data-id="${r.id}">Imprimir</button>
+                      <button class="mini-btn" type="button" data-action="delete" data-id="${r.id}">Excluir</button>
+                    </div>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      // Eventos das ações
+      recordsContainer.querySelectorAll('[data-action]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.dataset.id);
+          const action = btn.dataset.action;
+          if (action === 'edit') loadRecord(id);
+          if (action === 'print') printRecord(id);
+          if (action === 'delete') deleteRecord(id);
+        });
+      });
+
+      // Eventos das checkboxes individuais
+      recordsContainer.querySelectorAll('.record-checkbox').forEach(cb => {
+        cb.addEventListener('change', (e) => {
+          const id = Number(e.target.dataset.id);
+          if (e.target.checked) {
+            selectedRecordIds.add(id);
+          } else {
+            selectedRecordIds.delete(id);
+          }
+          updateSelectionState(filtered);
+        });
+      });
+
+      updateSelectionState(filtered);
+    }
+
+    function updateSelectionState(filteredList = []) {
+      const count = selectedRecordIds.size;
+      selectedCountText.textContent = `${count} selecionado(s)`;
+
+      if (filteredList.length > 0) {
+        const allSelected = filteredList.every(r => selectedRecordIds.has(r.id));
+        selectAllCheckbox.checked = allSelected;
+      } else {
+        selectAllCheckbox.checked = false;
+      }
+    }
+
+    // SELEÇÃO MÚLTIPLA E EXPORTAÇÃO
+    selectAllCheckbox.addEventListener('change', (e) => {
+      const filtered = getFilteredAndSortedRecords();
+      if (e.target.checked) {
+        filtered.forEach(r => selectedRecordIds.add(r.id));
+      } else {
+        filtered.forEach(r => selectedRecordIds.delete(r.id));
+      }
+      renderRecords();
+    });
+
+    exportSelectedBtn.addEventListener('click', () => {
+      if (selectedRecordIds.size === 0) {
+        showToast('Nenhum cadastro foi selecionado.');
+        return;
+      }
+      const selectedData = records.filter(r => selectedRecordIds.has(r.id));
+      exportJson(selectedData, `cadastros-veeg-selecionados-${new Date().toISOString().slice(0,10)}.json`);
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function calculateAge(value) {
+      if (!value) return '';
+      const birth = new Date(value + 'T00:00:00');
+      if (Number.isNaN(birth.getTime())) return '';
+      const today = new Date();
+      let age = today.getFullYear() - birth.getFullYear();
+      const m = today.getMonth() - birth.getMonth();
+      if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
+      return age >= 0 ? String(age) : '';
+    }
+
+    function calculateCorrectedAge() {
+      const dob = document.getElementById('nascimento').value;
+      const gest = document.getElementById('idadeGestacional').value.trim();
+      if (!dob || !gest) { document.getElementById('idadeCorrigida').value = ''; return; }
+      const m = gest.match(/(\d+)/);
+      const weeksAtBirth = m ? parseInt(m[1], 10) : NaN;
+      if (!Number.isFinite(weeksAtBirth)) { document.getElementById('idadeCorrigida').value = ''; return; }
+      const birth = new Date(dob + 'T00:00:00');
+      if (Number.isNaN(birth.getTime())) { document.getElementById('idadeCorrigida').value = ''; return; }
+      const today = new Date();
+      const weeksDiff = Math.floor((today - birth) / (1000*60*60*24*7));
+      const corrected = weeksDiff - (40 - weeksAtBirth);
+      document.getElementById('idadeCorrigida').value = corrected > 0 ? `${corrected} semanas` : '0 semanas';
+    }
+
+    function resolvedConvenio(record) {
+      return record.convenio === 'Outros' ? (record.convenioOutro || 'Outros') : (record.convenio || '');
+    }
+
+    function resolvedHospital(record) {
+      return record.hospital === 'Outros' ? (record.hospitalOutro || 'Outros') : (record.hospital || '');
+    }
+
+    function resolvedLocalExame(record) {
+      return record.localExame === 'Outro' ? (record.localExameOutro || 'Outro') : (record.localExame || '');
+    }
+
+    function formatDateTime(value) {
+      if (!value) return '-';
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return value;
+      return date.toLocaleString('pt-BR');
+    }
+
+    function saveRecord(event) {
+      event?.preventDefault();
+      if (currentStep !== stepPanels.length - 1) {
+        showToast('O cadastro só pode ser salvo na última etapa.');
+        return;
+      }
+      if (!validateMainField()) return;
+      const payload = getFormData();
+      const record = {
+        id: editingId ?? currentId,
+        createdAt: editingId ? (records.find(r => r.id === editingId)?.createdAt || new Date().toISOString()) : new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        ...payload
+      };
+      const tx = db.transaction(['cadastros'], 'readwrite');
+      tx.objectStore('cadastros').put(record);
+      tx.oncomplete = () => {
+        loadRecords(() => {
+          showToast(editingId ? 'Cadastro atualizado.' : 'Cadastro salvo.');
+          clearForm();
+        });
+      };
+    }
+
+    function loadRecord(id) {
+      const record = records.find(r => r.id === id);
+      if (!record) return;
+      editingId = id;
+      currentId = id;
+      recordDisplay.textContent = formatId(id);
+      statusBadge.textContent = 'Editando cadastro salvo';
+      fillForm(record);
+      goToStep(0);
+    }
+
+    function deleteRecord(id) {
+      const record = records.find(r => r.id === id);
+      if (!record) return;
+      if (!confirm(`Excluir ${formatId(id)} de ${record.nome || 'cadastro sem nome'}?`)) return;
+      const tx = db.transaction(['cadastros'], 'readwrite');
+      tx.objectStore('cadastros').delete(id);
+      tx.oncomplete = () => loadRecords(() => {
+        selectedRecordIds.delete(id);
+        if (editingId === id) clearForm();
+        showToast('Cadastro excluído.');
+      });
+    }
+
+    function printRecord(id) {
+      const r = records.find(item => item.id === id) || getFormData();
+      const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>${formatId(r.id || currentId)}</title><style>
+        body{font-family:Arial,sans-serif;padding:24px;color:#222}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:20px 0 8px}p{margin:4px 0} .box{border:1px solid #ccc;border-radius:8px;padding:12px;margin-bottom:12px}
+      </style></head><body>
+      <h1>Ficha Cadastro VEEG Hospitalar</h1><p>NeuroOn - ${formatId(r.id || currentId)}</p>
+      <div class="box"><h2>1. Paciente</h2><p><strong>Nome:</strong> ${escapeHtml(r.nome || '')}</p><p><strong>Idade:</strong> ${escapeHtml(r.idade || '')}</p><p><strong>Nascimento:</strong> ${escapeHtml(r.nascimento || '')}</p><p><strong>Sexo:</strong> ${escapeHtml(r.sexo || '')}</p><p><strong>Convênio:</strong> ${escapeHtml(resolvedConvenio(r) || '')}</p><p><strong>Hospital:</strong> ${escapeHtml(resolvedHospital(r) || '')}</p><p><strong>Local do exame:</strong> ${escapeHtml(resolvedLocalExame(r) || '')}</p><p><strong>Leito:</strong> ${escapeHtml(r.leito || '')}</p><p><strong>Idade gestacional no parto:</strong> ${escapeHtml(r.idadeGestacional || '')}</p><p><strong>Idade corrigida:</strong> ${escapeHtml(r.idadeCorrigida || '')}</p></div>
+      <div class="box"><h2>2. Solicitação</h2><p><strong>Médico solicitante:</strong> ${escapeHtml(r.medicoSolicitante || '')}</p><p><strong>Data da solicitação:</strong> ${escapeHtml(r.dataSolicitacao || '')}</p><p><strong>Modalidade:</strong> ${escapeHtml(r.modalidade || '')}</p><p><strong>Duração:</strong> ${escapeHtml(r.duracao === 'Outra' ? (r.duracaoOutra || 'Outra') : (r.duracao || ''))}</p></div>
+      <div class="box"><h2>3. Indicação clínica</h2><p>${escapeHtml(r.indicacaoClinica || '')}</p></div>
+      <div class="box"><h2>4. Patologias / antecedentes</h2><p><strong>Comorbidades principais:</strong> ${escapeHtml(r.comorbidadesPrincipais || '')}</p><p><strong>Epilepsia / crises prévias:</strong> ${escapeHtml(r.epilepsiaPrev || '')}</p><p><strong>Tipo de crise:</strong> ${escapeHtml(r.tipoCrise || '')}</p><p><strong>AVC / TCE / tumor / lesão SNC:</strong> ${escapeHtml(r.avcTceTumor || '')}</p><p><strong>Lado:</strong> ${escapeHtml(r.avcLado || '')}</p><p><strong>Outras comorbidades:</strong> ${escapeHtml(r.outrasComorbidades || '')}</p></div>
+      <div class="box"><h2>5. Medicações</h2><p><strong>Medicações anticrise:</strong> ${escapeHtml(r.medicacoesAnticrise || '')}</p><p><strong>Sedativos / anestésicos:</strong> ${escapeHtml(r.sedativos || '')}</p><p><strong>Outras medicações:</strong> ${escapeHtml(r.outrasMedicacoes || '')}</p></div>
+      <div class="box"><h2>6. Exames prévios</h2><p><strong>TC / RM:</strong> ${escapeHtml(r.tcRmFeito || '')}</p><p><strong>Resultado / lado da lesão:</strong> ${escapeHtml(r.tcRmResultado || '')}</p><p><strong>EEG prévio:</strong> ${escapeHtml(r.eegPrevioFeito || '')}</p><p><strong>Resultado:</strong> ${escapeHtml(r.eegPrevioResultado || '')}</p></div>
+      <div class="box"><h2>7. Condições assistenciais</h2><p><strong>Estado:</strong> ${escapeHtml(r.estadoAtual === 'Outros' ? (r.estadoAtualOutro || 'Outros') : (r.estadoAtual || ''))}</p><p><strong>VM / TOT / TQT:</strong> ${escapeHtml(r.vmTotTqt || '')}</p><p><strong>Drogas vasoativas:</strong> ${escapeHtml(r.drogasVasoativas || '')}</p></div>
+      <div class="box"><h2>8. Operacional</h2><p><strong>Técnico realizador:</strong> ${escapeHtml(r.tecnicoRealizador || '')}</p><p><strong>Data / hora:</strong> ${escapeHtml(r.dataHora || '')}</p><p><strong>Observações:</strong> ${escapeHtml(r.observacoes || '')}</p></div>
+      <script>window.onload=()=>window.print()<\/script></body></html>`;
+      const win = window.open('', '_blank');
+      win.document.write(html);
+      win.document.close();
+    }
+
+    function exportJson(dataToExport = records, filename = `cadastros-veeg-neuroon-${new Date().toISOString().slice(0,10)}.json`) {
+      if (!dataToExport || !dataToExport.length) {
+        showToast('Nenhum registro para exportar.');
+        return;
+      }
+      const blob = new Blob([JSON.stringify(dataToExport, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function loadRecords(callback) {
+      const tx = db.transaction(['cadastros'], 'readonly');
+      const req = tx.objectStore('cadastros').getAll();
+      req.onsuccess = () => {
+        records = req.result || [];
+        renderRecords();
+        if (!editingId) {
+          currentId = getNextId();
+          recordDisplay.textContent = formatId(currentId);
+        }
+        callback && callback();
+      };
+    }
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open('NeuroOnVEEGDB', 1);
+        request.onupgradeneeded = event => {
+          const db = event.target.result;
+          if (!db.objectStoreNames.contains('cadastros')) {
+            const store = db.createObjectStore('cadastros', { keyPath: 'id' });
+            store.createIndex('nome', 'nome', { unique: false });
+            store.createIndex('hospital', 'hospital', { unique: false });
+          }
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    // Event listeners para filtros e ordenação
+    searchInput.addEventListener('input', renderRecords);
+    sortSelect.addEventListener('change', renderRecords);
+    dateStart.addEventListener('change', renderRecords);
+    dateEnd.addEventListener('change', renderRecords);
+
+    document.getElementById('nascimento').addEventListener('change', e => { document.getElementById('idade').value = calculateAge(e.target.value); calculateCorrectedAge(); });
+    document.getElementById('idadeGestacional').addEventListener('input', calculateCorrectedAge);
+    document.getElementById('convenio').addEventListener('change', e => { document.getElementById('convenioOutro').disabled = e.target.value !== 'Outros'; if (e.target.value !== 'Outros') document.getElementById('convenioOutro').value = ''; });
+    document.getElementById('hospital').addEventListener('change', e => { document.getElementById('hospitalOutro').disabled = e.target.value !== 'Outros'; if (e.target.value !== 'Outros') document.getElementById('hospitalOutro').value = ''; });
+    document.getElementById('localExame').addEventListener('change', e => { document.getElementById('localExameOutro').disabled = e.target.value !== 'Outro'; if (e.target.value !== 'Outro') document.getElementById('localExameOutro').value = ''; });
+    document.getElementById('estadoAtual').addEventListener('change', e => { document.getElementById('estadoAtualOutro').disabled = e.target.value !== 'Outros'; if (e.target.value !== 'Outros') document.getElementById('estadoAtualOutro').value = ''; });
+    document.getElementById('prevBtn').addEventListener('click', () => goToStep(currentStep - 1));
+    document.getElementById('nextBtn').addEventListener('click', () => goToStep(currentStep + 1));
+    document.getElementById('saveBtnTop').addEventListener('click', saveRecord);
+    document.getElementById('saveBtnSide').addEventListener('click', saveRecord);
+    document.getElementById('newBtnSide').addEventListener('click', clearForm);
+    document.getElementById('exportBtn').addEventListener('click', () => exportJson(records));
+    document.getElementById('printBtn').addEventListener('click', () => printRecord(editingId));
+    form.addEventListener('submit', saveRecord);
+
+    initTheme();
+    buildStepsNav();
+    goToStep(0);
+
+    openDB().then(database => {
+      db = database;
+      loadRecords(() => clearForm());
+    }).catch(() => {
+      showToast('Falha ao abrir banco local.');
+    });
+  </script>
+</body>
+</html>

@@ -61,6 +61,8 @@
     }
     .sidebar { padding: var(--space-5); position: sticky; top: var(--space-6); align-self: start; }
     .brand { margin-bottom: var(--space-6); }
+    .brand-logo { max-width: 100%; height: auto; display: block; margin-bottom: 0.75rem; }
+    [data-theme="dark"] .brand-logo { filter: brightness(0.9) contrast(1.1); }
     .brand h1 { font-size: var(--text-xl); font-weight: 700; line-height: 1.1; color: var(--color-primary); }
     .brand p { color: var(--color-text-muted); font-size: var(--text-sm); margin-top: .2rem; }
     .meta-card {
@@ -96,6 +98,7 @@
     .btn:hover { background: var(--color-surface-2); }
     .btn-primary { background: var(--color-primary); color: var(--color-text-inverse); border-color: var(--color-primary); }
     .btn-primary:hover { background: var(--color-primary-hover); }
+    .btn-primary:disabled, .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-ghost { background: transparent; }
     .step-panel { display: none; }
     .step-panel.active { display: block; }
@@ -132,8 +135,8 @@
     .row-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
     .mini-btn { padding: .45rem .7rem; border-radius: var(--radius-sm); background: var(--color-surface-2); border: 1px solid var(--color-border); font-size: var(--text-xs); min-height: 36px; }
     .toast {
-      position: fixed; right: 1rem; bottom: 1rem; max-width: 340px; padding: .9rem 1rem; border-radius: var(--radius-md);
-      background: var(--color-text); color: var(--color-text-inverse); box-shadow: var(--shadow-md); opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity var(--transition), transform var(--transition);
+      position: fixed; right: 1rem; bottom: 1rem; max-width: 380px; padding: .9rem 1rem; border-radius: var(--radius-md);
+      background: var(--color-text); color: var(--color-text-inverse); box-shadow: var(--shadow-md); opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity var(--transition), transform var(--transition); z-index: 1000;
     }
     .toast.show { opacity: 1; transform: translateY(0); }
     .muted { color: var(--color-text-muted); }
@@ -157,7 +160,7 @@
   <div class="app">
     <aside class="panel sidebar" aria-label="Navegação do cadastro">
       <div class="brand">
-        <h1>NeuroOn</h1>
+        <img src="Logo-Neuro-On-Diag-Orig.jpg" alt="Logo NeuroOn Diagnóstico" class="brand-logo" />
         <p>Cadastro VEEG Hospitalar</p>
       </div>
 
@@ -185,19 +188,22 @@
         <div class="top-actions">
           <button class="btn" type="button" id="exportBtn">Exportar tudo (JSON)</button>
           <button class="btn" type="button" id="printBtn">Imprimir ficha</button>
-          <button class="btn btn-primary" type="button" id="saveBtnTop" disabled>Salvar</button>
+          <button class="btn btn-primary" type="button" id="saveBtnTop">Salvar</button>
         </div>
       </div>
 
-      <form id="veegForm">
+      <form id="veegForm" novalidate>
+        <!-- ETAPA 1: PACIENTE -->
         <section class="step-panel active" data-step="0">
           <div class="step-header">
             <h3>1. Paciente</h3>
             <p>Preencha a identificação básica e a localização hospitalar.</p>
           </div>
           <div class="grid grid-2">
-            <div class="field"><label for="nome">Nome</label><input id="nome" name="nome" required /></div>
-            <div class="field"><label for="nascimento">Data de nascimento</label><input id="nascimento" name="nascimento" type="date" /></div>
+            <!-- 1. Nome * -->
+            <div class="field"><label for="nome">Nome *</label><input id="nome" name="nome" required /></div>
+            <!-- 2. Data de Nascimento * -->
+            <div class="field"><label for="nascimento">Data de nascimento *</label><input id="nascimento" name="nascimento" type="date" required /></div>
             <div class="field"><label for="idade">Idade</label><input id="idade" name="idade" readonly /></div>
             <div class="field" style="grid-column: span 2;">
               <div class="choice-group">
@@ -215,8 +221,9 @@
                 <label class="radio"><input type="radio" name="sexo" value="Masculino" /> Masculino</label>
               </div>
             </fieldset>
-            <div class="field"><label for="convenio">Convênio</label>
-              <select id="convenio" name="convenio">
+            <!-- Convênio * (AGORA OBRIGATÓRIO) -->
+            <div class="field"><label for="convenio">Convênio *</label>
+              <select id="convenio" name="convenio" required>
                 <option value="">Selecione</option>
                 <option value="ISSEC">ISSEC</option>
                 <option value="IPM">IPM</option>
@@ -227,8 +234,9 @@
               </select>
             </div>
             <div class="field"><label for="convenioOutro">Outro convênio</label><input id="convenioOutro" name="convenioOutro" placeholder="Informar convênio" /></div>
-            <div class="field"><label for="hospital">Hospital</label>
-              <select id="hospital" name="hospital">
+            <!-- Hospital * -->
+            <div class="field"><label for="hospital">Hospital *</label>
+              <select id="hospital" name="hospital" required>
                 <option value="">Selecione</option>
                 <option value="GENESIS">GENESIS</option>
                 <option value="HCF">HCF</option>
@@ -240,6 +248,7 @@
               </select>
             </div>
             <div class="field"><label for="hospitalOutro">Outro hospital</label><input id="hospitalOutro" name="hospitalOutro" placeholder="Informar hospital" /></div>
+            <!-- Local do Exame (OPCIONAL) -->
             <div class="field"><label for="localExame">Local do exame</label>
               <select id="localExame" name="localExame">
                 <option value="">Selecione</option>
@@ -249,17 +258,20 @@
               </select>
             </div>
             <div class="field"><label for="localExameOutro">Outro local</label><input id="localExameOutro" name="localExameOutro" placeholder="Informar local" /></div>
+            <!-- Leito (OPCIONAL) -->
             <div class="field"><label for="leito">Leito</label><input id="leito" name="leito" /></div>
           </div>
         </section>
 
+        <!-- ETAPA 2: SOLICITAÇÃO -->
         <section class="step-panel" data-step="1">
           <div class="step-header">
             <h3>2. Solicitação</h3>
             <p>Dados essenciais do pedido assistencial.</p>
           </div>
           <div class="grid grid-2">
-            <div class="field"><label for="medicoSolicitante">Médico solicitante</label><input id="medicoSolicitante" name="medicoSolicitante" /></div>
+            <!-- Médico Solicitante * -->
+            <div class="field"><label for="medicoSolicitante">Médico solicitante *</label><input id="medicoSolicitante" name="medicoSolicitante" required /></div>
             <div class="field"><label for="dataSolicitacao">Data da solicitação</label><input id="dataSolicitacao" name="dataSolicitacao" type="date" /></div>
           </div>
           <div class="grid grid-2" style="margin-top: 1rem;">
@@ -282,17 +294,20 @@
           </div>
         </section>
 
+        <!-- ETAPA 3: INDICAÇÃO CLÍNICA -->
         <section class="step-panel" data-step="2">
           <div class="step-header">
             <h3>3. Indicação clínica</h3>
             <p>Resumo clínico principal para orientar o exame.</p>
           </div>
+          <!-- Indicação Clínica * -->
           <div class="field">
-            <label for="indicacaoClinica">Indicação clínica</label>
-            <textarea id="indicacaoClinica" name="indicacaoClinica"></textarea>
+            <label for="indicacaoClinica">Indicação clínica *</label>
+            <textarea id="indicacaoClinica" name="indicacaoClinica" required></textarea>
           </div>
         </section>
 
+        <!-- ETAPA 4: PATOLOGIAS -->
         <section class="step-panel" data-step="3">
           <div class="step-header">
             <h3>4. Patologias / antecedentes</h3>
@@ -320,6 +335,7 @@
           </div>
         </section>
 
+        <!-- ETAPA 5: MEDICAÇÕES -->
         <section class="step-panel" data-step="4">
           <div class="step-header">
             <h3>5. Medicações em uso</h3>
@@ -332,6 +348,7 @@
           </div>
         </section>
 
+        <!-- ETAPA 6: EXAMES PRÉVIOS -->
         <section class="step-panel" data-step="5">
           <div class="step-header">
             <h3>6. Exames prévios</h3>
@@ -357,14 +374,16 @@
           </div>
         </section>
 
+        <!-- ETAPA 7: CONDIÇÕES -->
         <section class="step-panel" data-step="6">
           <div class="step-header">
             <h3>7. Condições assistenciais</h3>
             <p>Condições atuais do paciente para execução do exame.</p>
           </div>
           <div class="grid grid-3">
-            <div class="field"><label for="estadoAtual">Estado de consciência</label>
-              <select id="estadoAtual" name="estadoAtual">
+            <!-- Estado de consciência * -->
+            <div class="field"><label for="estadoAtual">Estado de consciência *</label>
+              <select id="estadoAtual" name="estadoAtual" required>
                 <option value="">Selecione</option>
                 <option value="Vigil e orientado">Vigil e orientado</option>
                 <option value="Confuso">Confuso</option>
@@ -392,13 +411,39 @@
           </div>
         </section>
 
+        <!-- ETAPA 8: OPERACIONAL -->
         <section class="step-panel" data-step="7">
           <div class="step-header">
             <h3>8. Operacional</h3>
             <p>Informações finais do cadastro e observações.</p>
           </div>
           <div class="grid grid-2">
-            <div class="field"><label for="tecnicoRealizador">Técnico realizador</label><select id="tecnicoRealizador" name="tecnicoRealizador"><option value="">Selecione</option><option value="Geovane">Geovane</option><option value="Sarah">Sarah</option><option value="Dayse">Dayse</option></select></div>
+            <!-- Médico Laudador * -->
+            <div class="field">
+              <label for="medicoLaudador">Médico laudador *</label>
+              <select id="medicoLaudador" name="medicoLaudador" required>
+                <option value="">Selecione</option>
+                <option value="Samir">Samir</option>
+                <option value="Fabrícia">Fabrícia</option>
+                <option value="Outro">Outro</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="medicoLaudadorOutro">Especificar outro médico laudador</label>
+              <input id="medicoLaudadorOutro" name="medicoLaudadorOutro" placeholder="Nome do médico" disabled />
+            </div>
+
+            <!-- Técnico Realizador * -->
+            <div class="field">
+              <label for="tecnicoRealizador">Técnico realizador *</label>
+              <select id="tecnicoRealizador" name="tecnicoRealizador" required>
+                <option value="">Selecione</option>
+                <option value="Geovane">Geovane</option>
+                <option value="Sarah">Sarah</option>
+                <option value="Dayse">Dayse</option>
+              </select>
+            </div>
+
             <div class="field"><label for="dataHora">Data / hora</label><input id="dataHora" name="dataHora" type="datetime-local" /></div>
             <div class="field" style="grid-column: span 2;"><label for="observacoes">Observações</label><textarea id="observacoes" name="observacoes"></textarea></div>
           </div>
@@ -408,12 +453,12 @@
           <button class="btn" type="button" id="prevBtn">Etapa anterior</button>
           <div style="display:flex; gap:.75rem; flex-wrap:wrap;">
             <button class="btn" type="button" id="nextBtn">Próxima etapa</button>
-            <button class="btn btn-primary" type="submit" id="saveBtnBottom" disabled>Salvar cadastro</button>
+            <button class="btn btn-primary" type="submit" id="saveBtnBottom">Salvar cadastro</button>
           </div>
         </div>
       </form>
 
-      <!-- SEÇÃO DE CADASTROS SALVOS ATUALIZADA -->
+      <!-- SEÇÃO DE CADASTROS SALVOS -->
       <section class="records">
         <div class="records-head">
           <div>
@@ -438,6 +483,7 @@
                   <option value="convenioAsc">Convênio</option>
                   <option value="hospitalAsc">Hospital</option>
                   <option value="tecnicoAsc">Técnico</option>
+                  <option value="laudadorAsc">Médico Laudador (A-Z)</option>
                 </select>
               </div>
 
@@ -496,6 +542,11 @@
     const recordsContainer = document.getElementById('recordsContainer');
     const toast = document.getElementById('toast');
     
+    // Botões de Salvar para controle de habilitação por etapa
+    const saveBtnSide = document.getElementById('saveBtnSide');
+    const saveBtnTop = document.getElementById('saveBtnTop');
+    const saveBtnBottom = document.getElementById('saveBtnBottom');
+
     // Controles de busca, filtro, ordenação e seleção
     const searchInput = document.getElementById('searchInput');
     const sortSelect = document.getElementById('sortSelect');
@@ -515,7 +566,7 @@
     let db;
 
     const formFields = [
-      'nome','nascimento','idade','idadeCorrigida','idadeGestacional','sexo','convenio','convenioOutro','hospital','hospitalOutro','localExame','localExameOutro','leito','medicoSolicitante','dataSolicitacao','modalidade','duracao','duracaoOutra','indicacaoClinica','comorbidadesPrincipais','epilepsiaPrev','tipoCrise','avcTceTumor','avcLado','outrasComorbidades','medicacoesAnticrise','sedativos','outrasMedicacoes','tcRmFeito','tcRmResultado','eegPrevioFeito','eegPrevioResultado','estadoAtual','estadoAtualOutro','vmTotTqt','drogasVasoativas','tecnicoRealizador','dataHora','observacoes'
+      'nome','nascimento','idade','idadeCorrigida','idadeGestacional','sexo','convenio','convenioOutro','hospital','hospitalOutro','localExame','localExameOutro','leito','medicoSolicitante','medicoLaudador','medicoLaudadorOutro','dataSolicitacao','modalidade','duracao','duracaoOutra','indicacaoClinica','comorbidadesPrincipais','epilepsiaPrev','tipoCrise','avcTceTumor','avcLado','outrasComorbidades','medicacoesAnticrise','sedativos','outrasMedicacoes','tcRmFeito','tcRmResultado','eegPrevioFeito','eegPrevioResultado','estadoAtual','estadoAtualOutro','vmTotTqt','drogasVasoativas','tecnicoRealizador','dataHora','observacoes'
     ];
 
     function initTheme() {
@@ -533,7 +584,7 @@
       toast.textContent = message;
       toast.classList.add('show');
       clearTimeout(showToast.timer);
-      showToast.timer = setTimeout(() => toast.classList.remove('show'), 2400);
+      showToast.timer = setTimeout(() => toast.classList.remove('show'), 3200);
     }
 
     function formatId(n) {
@@ -555,14 +606,20 @@
       });
     }
 
+    function updateSaveButtonsState() {
+      const isLastStep = (currentStep === stepPanels.length - 1);
+      saveBtnSide.disabled = !isLastStep;
+      saveBtnTop.disabled = !isLastStep;
+      saveBtnBottom.style.display = isLastStep ? 'inline-block' : 'none';
+    }
+
     function goToStep(index) {
       currentStep = Math.max(0, Math.min(index, stepPanels.length - 1));
       stepPanels.forEach((panel, i) => panel.classList.toggle('active', i === currentStep));
       buildStepsNav();
+      updateSaveButtonsState();
       document.getElementById('prevBtn').disabled = currentStep === 0;
       document.getElementById('nextBtn').textContent = currentStep === stepPanels.length - 1 ? 'Última etapa' : 'Próxima etapa';
-      const canSave = currentStep === stepPanels.length - 1;
-      ['saveBtnTop','saveBtnSide','saveBtnBottom'].forEach(id => document.getElementById(id).disabled = !canSave);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -583,6 +640,11 @@
           field.value = data[key] || '';
         }
       });
+      document.getElementById('convenioOutro').disabled = (data.convenio !== 'Outros');
+      document.getElementById('hospitalOutro').disabled = (data.hospital !== 'Outros');
+      document.getElementById('localExameOutro').disabled = (data.localExame !== 'Outro');
+      document.getElementById('estadoAtualOutro').disabled = (data.estadoAtual !== 'Outros');
+      document.getElementById('medicoLaudadorOutro').disabled = (data.medicoLaudador !== 'Outro');
     }
 
     function clearForm() {
@@ -598,6 +660,7 @@
       document.getElementById('hospitalOutro').disabled = true;
       document.getElementById('localExameOutro').disabled = true;
       document.getElementById('estadoAtualOutro').disabled = true;
+      document.getElementById('medicoLaudadorOutro').disabled = true;
       goToStep(0);
     }
 
@@ -605,18 +668,49 @@
       return records.length ? Math.max(...records.map(r => r.id)) + 1 : 1;
     }
 
-    function validateMainField() {
-      const nome = document.getElementById('nome').value.trim();
-      if (!nome) {
-        showToast('Informe o nome do paciente.');
-        goToStep(0);
-        document.getElementById('nome').focus();
-        return false;
+    // VALIDAÇÃO GLOBAL DE CAMPOS OBRIGATÓRIOS
+    function validateForm() {
+      const requiredInputs = form.querySelectorAll('[required]');
+      for (const input of requiredInputs) {
+        if (!input.value || !input.value.trim()) {
+          const parentPanel = input.closest('.step-panel');
+          if (parentPanel) {
+            const stepIndex = Number(parentPanel.dataset.step);
+            goToStep(stepIndex);
+          }
+          
+          let fieldLabel = '';
+          const labelElement = form.querySelector(`label[for="${input.id}"]`);
+          if (labelElement) {
+            fieldLabel = labelElement.textContent.replace('*', '').trim();
+          } else {
+            fieldLabel = input.name || 'obrigatório';
+          }
+
+          showToast(`Campo obrigatório pendente: "${fieldLabel}" (Etapa ${Number(parentPanel.dataset.step) + 1})`);
+          setTimeout(() => input.focus(), 100);
+          return false;
+        }
       }
       return true;
     }
 
-    // LÓGICA DE FILTRAGEM, ORDENAÇÃO E RENDERIZAÇÃO
+    function resolvedLaudador(record) {
+      return record.medicoLaudador === 'Outro' ? (record.medicoLaudadorOutro || 'Outro') : (record.medicoLaudador || '');
+    }
+
+    function resolvedConvenio(record) {
+      return record.convenio === 'Outros' ? (record.convenioOutro || 'Outros') : (record.convenio || '');
+    }
+
+    function resolvedHospital(record) {
+      return record.hospital === 'Outros' ? (record.hospitalOutro || 'Outros') : (record.hospital || '');
+    }
+
+    function resolvedLocalExame(record) {
+      return record.localExame === 'Outro' ? (record.localExameOutro || 'Outro') : (record.localExame || '');
+    }
+
     function getFilteredAndSortedRecords() {
       const q = searchInput.value.trim().toLowerCase();
       const sortVal = sortSelect.value;
@@ -624,11 +718,9 @@
       const end = dateEnd.value ? new Date(dateEnd.value + 'T23:59:59') : null;
 
       let filtered = records.filter(r => {
-        // Busca textual
-        const text = [r.nome, resolvedHospital(r), resolvedConvenio(r), r.medicoSolicitante, r.modalidade, r.tecnicoRealizador].join(' ').toLowerCase();
+        const text = [r.nome, resolvedHospital(r), resolvedConvenio(r), r.medicoSolicitante, resolvedLaudador(r), r.modalidade, r.tecnicoRealizador].join(' ').toLowerCase();
         const matchesQuery = text.includes(q);
 
-        // Filtro por período (Data / Hora)
         let matchesDate = true;
         if (r.dataHora) {
           const recDate = new Date(r.dataHora);
@@ -639,7 +731,6 @@
         return matchesQuery && matchesDate;
       });
 
-      // Ordenação
       filtered.sort((a, b) => {
         if (sortVal === 'dataDesc') return new Date(b.dataHora || 0) - new Date(a.dataHora || 0);
         if (sortVal === 'dataAsc') return new Date(a.dataHora || 0) - new Date(b.dataHora || 0);
@@ -647,6 +738,7 @@
         if (sortVal === 'convenioAsc') return resolvedConvenio(a).localeCompare(resolvedConvenio(b));
         if (sortVal === 'hospitalAsc') return resolvedHospital(a).localeCompare(resolvedHospital(b));
         if (sortVal === 'tecnicoAsc') return (a.tecnicoRealizador || '').localeCompare(b.tecnicoRealizador || '');
+        if (sortVal === 'laudadorAsc') return resolvedLaudador(a).localeCompare(resolvedLaudador(b));
         return b.id - a.id;
       });
 
@@ -672,6 +764,7 @@
                 <th>Paciente</th>
                 <th>Convênio</th>
                 <th>Hospital</th>
+                <th>Médico Laudador</th>
                 <th>Técnico</th>
                 <th>Data/hora</th>
                 <th>Ações</th>
@@ -687,6 +780,7 @@
                   <td>${escapeHtml(r.nome || '-')}<br><span class="muted">${escapeHtml([resolvedLocalExame(r), r.leito].filter(Boolean).join(' / ') || '')}</span></td>
                   <td>${escapeHtml(resolvedConvenio(r) || '-')}</td>
                   <td>${escapeHtml(resolvedHospital(r) || '-')}</td>
+                  <td>${escapeHtml(resolvedLaudador(r) || '-')}</td>
                   <td>${escapeHtml(r.tecnicoRealizador || '-')}</td>
                   <td>${formatDateTime(r.dataHora)}</td>
                   <td>
@@ -703,7 +797,6 @@
         </div>
       `;
 
-      // Eventos das ações
       recordsContainer.querySelectorAll('[data-action]').forEach(btn => {
         btn.addEventListener('click', () => {
           const id = Number(btn.dataset.id);
@@ -714,7 +807,6 @@
         });
       });
 
-      // Eventos das checkboxes individuais
       recordsContainer.querySelectorAll('.record-checkbox').forEach(cb => {
         cb.addEventListener('change', (e) => {
           const id = Number(e.target.dataset.id);
@@ -742,7 +834,6 @@
       }
     }
 
-    // SELEÇÃO MÚLTIPLA E EXPORTAÇÃO
     selectAllCheckbox.addEventListener('change', (e) => {
       const filtered = getFilteredAndSortedRecords();
       if (e.target.checked) {
@@ -797,18 +888,6 @@
       document.getElementById('idadeCorrigida').value = corrected > 0 ? `${corrected} semanas` : '0 semanas';
     }
 
-    function resolvedConvenio(record) {
-      return record.convenio === 'Outros' ? (record.convenioOutro || 'Outros') : (record.convenio || '');
-    }
-
-    function resolvedHospital(record) {
-      return record.hospital === 'Outros' ? (record.hospitalOutro || 'Outros') : (record.hospital || '');
-    }
-
-    function resolvedLocalExame(record) {
-      return record.localExame === 'Outro' ? (record.localExameOutro || 'Outro') : (record.localExame || '');
-    }
-
     function formatDateTime(value) {
       if (!value) return '-';
       const date = new Date(value);
@@ -818,11 +897,14 @@
 
     function saveRecord(event) {
       event?.preventDefault();
+      
       if (currentStep !== stepPanels.length - 1) {
-        showToast('O cadastro só pode ser salvo na última etapa.');
+        showToast('O salvamento só pode ser realizado na última etapa (8. Operacional).');
         return;
       }
-      if (!validateMainField()) return;
+
+      if (!validateForm()) return;
+
       const payload = getFormData();
       const record = {
         id: editingId ?? currentId,
@@ -834,7 +916,7 @@
       tx.objectStore('cadastros').put(record);
       tx.oncomplete = () => {
         loadRecords(() => {
-          showToast(editingId ? 'Cadastro atualizado.' : 'Cadastro salvo.');
+          showToast(editingId ? 'Cadastro atualizado com sucesso.' : 'Cadastro salvo com sucesso.');
           clearForm();
         });
       };
@@ -870,14 +952,14 @@
         body{font-family:Arial,sans-serif;padding:24px;color:#222}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:20px 0 8px}p{margin:4px 0} .box{border:1px solid #ccc;border-radius:8px;padding:12px;margin-bottom:12px}
       </style></head><body>
       <h1>Ficha Cadastro VEEG Hospitalar</h1><p>NeuroOn - ${formatId(r.id || currentId)}</p>
-      <div class="box"><h2>1. Paciente</h2><p><strong>Nome:</strong> ${escapeHtml(r.nome || '')}</p><p><strong>Idade:</strong> ${escapeHtml(r.idade || '')}</p><p><strong>Nascimento:</strong> ${escapeHtml(r.nascimento || '')}</p><p><strong>Sexo:</strong> ${escapeHtml(r.sexo || '')}</p><p><strong>Convênio:</strong> ${escapeHtml(resolvedConvenio(r) || '')}</p><p><strong>Hospital:</strong> ${escapeHtml(resolvedHospital(r) || '')}</p><p><strong>Local do exame:</strong> ${escapeHtml(resolvedLocalExame(r) || '')}</p><p><strong>Leito:</strong> ${escapeHtml(r.leito || '')}</p><p><strong>Idade gestacional no parto:</strong> ${escapeHtml(r.idadeGestacional || '')}</p><p><strong>Idade corrigida:</strong> ${escapeHtml(r.idadeCorrigida || '')}</p></div>
+      <div class="box"><h2>1. Paciente</h2><p><strong>Nome:</strong> ${escapeHtml(r.nome || '')}</p><p><strong>Data de Nascimento:</strong> ${escapeHtml(r.nascimento || '')}</p><p><strong>Idade:</strong> ${escapeHtml(r.idade || '')}</p><p><strong>Sexo:</strong> ${escapeHtml(r.sexo || '')}</p><p><strong>Convênio:</strong> ${escapeHtml(resolvedConvenio(r) || '')}</p><p><strong>Hospital:</strong> ${escapeHtml(resolvedHospital(r) || '')}</p><p><strong>Local do exame:</strong> ${escapeHtml(resolvedLocalExame(r) || '')}</p><p><strong>Leito:</strong> ${escapeHtml(r.leito || '')}</p><p><strong>Idade gestacional no parto:</strong> ${escapeHtml(r.idadeGestacional || '')}</p><p><strong>Idade corrigida:</strong> ${escapeHtml(r.idadeCorrigida || '')}</p></div>
       <div class="box"><h2>2. Solicitação</h2><p><strong>Médico solicitante:</strong> ${escapeHtml(r.medicoSolicitante || '')}</p><p><strong>Data da solicitação:</strong> ${escapeHtml(r.dataSolicitacao || '')}</p><p><strong>Modalidade:</strong> ${escapeHtml(r.modalidade || '')}</p><p><strong>Duração:</strong> ${escapeHtml(r.duracao === 'Outra' ? (r.duracaoOutra || 'Outra') : (r.duracao || ''))}</p></div>
       <div class="box"><h2>3. Indicação clínica</h2><p>${escapeHtml(r.indicacaoClinica || '')}</p></div>
       <div class="box"><h2>4. Patologias / antecedentes</h2><p><strong>Comorbidades principais:</strong> ${escapeHtml(r.comorbidadesPrincipais || '')}</p><p><strong>Epilepsia / crises prévias:</strong> ${escapeHtml(r.epilepsiaPrev || '')}</p><p><strong>Tipo de crise:</strong> ${escapeHtml(r.tipoCrise || '')}</p><p><strong>AVC / TCE / tumor / lesão SNC:</strong> ${escapeHtml(r.avcTceTumor || '')}</p><p><strong>Lado:</strong> ${escapeHtml(r.avcLado || '')}</p><p><strong>Outras comorbidades:</strong> ${escapeHtml(r.outrasComorbidades || '')}</p></div>
       <div class="box"><h2>5. Medicações</h2><p><strong>Medicações anticrise:</strong> ${escapeHtml(r.medicacoesAnticrise || '')}</p><p><strong>Sedativos / anestésicos:</strong> ${escapeHtml(r.sedativos || '')}</p><p><strong>Outras medicações:</strong> ${escapeHtml(r.outrasMedicacoes || '')}</p></div>
       <div class="box"><h2>6. Exames prévios</h2><p><strong>TC / RM:</strong> ${escapeHtml(r.tcRmFeito || '')}</p><p><strong>Resultado / lado da lesão:</strong> ${escapeHtml(r.tcRmResultado || '')}</p><p><strong>EEG prévio:</strong> ${escapeHtml(r.eegPrevioFeito || '')}</p><p><strong>Resultado:</strong> ${escapeHtml(r.eegPrevioResultado || '')}</p></div>
       <div class="box"><h2>7. Condições assistenciais</h2><p><strong>Estado:</strong> ${escapeHtml(r.estadoAtual === 'Outros' ? (r.estadoAtualOutro || 'Outros') : (r.estadoAtual || ''))}</p><p><strong>VM / TOT / TQT:</strong> ${escapeHtml(r.vmTotTqt || '')}</p><p><strong>Drogas vasoativas:</strong> ${escapeHtml(r.drogasVasoativas || '')}</p></div>
-      <div class="box"><h2>8. Operacional</h2><p><strong>Técnico realizador:</strong> ${escapeHtml(r.tecnicoRealizador || '')}</p><p><strong>Data / hora:</strong> ${escapeHtml(r.dataHora || '')}</p><p><strong>Observações:</strong> ${escapeHtml(r.observacoes || '')}</p></div>
+      <div class="box"><h2>8. Operacional</h2><p><strong>Médico laudador:</strong> ${escapeHtml(resolvedLaudador(r) || '')}</p><p><strong>Técnico realizador:</strong> ${escapeHtml(r.tecnicoRealizador || '')}</p><p><strong>Data / hora:</strong> ${escapeHtml(r.dataHora || '')}</p><p><strong>Observações:</strong> ${escapeHtml(r.observacoes || '')}</p></div>
       <script>window.onload=()=>window.print()<\/script></body></html>`;
       const win = window.open('', '_blank');
       win.document.write(html);
@@ -927,7 +1009,6 @@
       });
     }
 
-    // Event listeners para filtros e ordenação
     searchInput.addEventListener('input', renderRecords);
     sortSelect.addEventListener('change', renderRecords);
     dateStart.addEventListener('change', renderRecords);
@@ -935,10 +1016,28 @@
 
     document.getElementById('nascimento').addEventListener('change', e => { document.getElementById('idade').value = calculateAge(e.target.value); calculateCorrectedAge(); });
     document.getElementById('idadeGestacional').addEventListener('input', calculateCorrectedAge);
-    document.getElementById('convenio').addEventListener('change', e => { document.getElementById('convenioOutro').disabled = e.target.value !== 'Outros'; if (e.target.value !== 'Outros') document.getElementById('convenioOutro').value = ''; });
-    document.getElementById('hospital').addEventListener('change', e => { document.getElementById('hospitalOutro').disabled = e.target.value !== 'Outros'; if (e.target.value !== 'Outros') document.getElementById('hospitalOutro').value = ''; });
-    document.getElementById('localExame').addEventListener('change', e => { document.getElementById('localExameOutro').disabled = e.target.value !== 'Outro'; if (e.target.value !== 'Outro') document.getElementById('localExameOutro').value = ''; });
-    document.getElementById('estadoAtual').addEventListener('change', e => { document.getElementById('estadoAtualOutro').disabled = e.target.value !== 'Outros'; if (e.target.value !== 'Outros') document.getElementById('estadoAtualOutro').value = ''; });
+    
+    document.getElementById('convenio').addEventListener('change', e => { 
+      document.getElementById('convenioOutro').disabled = e.target.value !== 'Outros'; 
+      if (e.target.value !== 'Outros') document.getElementById('convenioOutro').value = ''; 
+    });
+    document.getElementById('hospital').addEventListener('change', e => { 
+      document.getElementById('hospitalOutro').disabled = e.target.value !== 'Outros'; 
+      if (e.target.value !== 'Outros') document.getElementById('hospitalOutro').value = ''; 
+    });
+    document.getElementById('localExame').addEventListener('change', e => { 
+      document.getElementById('localExameOutro').disabled = e.target.value !== 'Outro'; 
+      if (e.target.value !== 'Outro') document.getElementById('localExameOutro').value = ''; 
+    });
+    document.getElementById('estadoAtual').addEventListener('change', e => { 
+      document.getElementById('estadoAtualOutro').disabled = e.target.value !== 'Outros'; 
+      if (e.target.value !== 'Outros') document.getElementById('estadoAtualOutro').value = ''; 
+    });
+    document.getElementById('medicoLaudador').addEventListener('change', e => { 
+      document.getElementById('medicoLaudadorOutro').disabled = e.target.value !== 'Outro'; 
+      if (e.target.value !== 'Outro') document.getElementById('medicoLaudadorOutro').value = ''; 
+    });
+
     document.getElementById('prevBtn').addEventListener('click', () => goToStep(currentStep - 1));
     document.getElementById('nextBtn').addEventListener('click', () => goToStep(currentStep + 1));
     document.getElementById('saveBtnTop').addEventListener('click', saveRecord);
